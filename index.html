@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Діана · нічний лист</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0c0f1e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* основний контейнер – як нічне вікно */
+        .scroll-container {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            max-height: 92vh;
+            background: rgba(12, 15, 30, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 42px 42px 28px 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 250, 0.08);
+            border: 1px solid rgba(210, 180, 255, 0.12);
+            padding: 1.8rem 1.5rem 1.5rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        /* скрол-область */
+        .paper-scroll {
+            max-height: 72vh;
+            overflow-y: auto;
+            padding-right: 0.7rem;
+            scroll-behavior: smooth;
+        }
+
+        /* кастомний скролбар – ніжний, нічний */
+        .paper-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .paper-scroll::-webkit-scrollbar-track {
+            background: rgba(40, 30, 70, 0.25);
+            border-radius: 12px;
+            margin-block: 6px;
+        }
+
+        .paper-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #b8a5ff, #7f6bcf);
+            border-radius: 20px;
+            box-shadow: 0 0 12px #a98eff88;
+        }
+
+        .paper-scroll::-webkit-scrollbar-thumb:hover {
+            background: #d4bfff;
+        }
+
+        /* сам текст – як світло на нічному папері */
+        .letter-content {
+            color: #ece7ff;
+            font-size: 1.02rem;
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            text-shadow: 0 0 6px rgba(160, 140, 255, 0.12);
+            font-weight: 350;
+            padding: 0.3rem 0.2rem 1.2rem 0.2rem;
+            word-break: break-word;
+        }
+
+        /* абзаци та звернення */
+        .letter-content p {
+            margin-bottom: 1.25rem;
+            padding-left: 2px;
+        }
+
+        .letter-content strong {
+            color: #ebd6ff;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            text-shadow: 0 0 10px #b59aff;
+        }
+
+        .letter-content .greeting {
+            font-size: 1.25rem;
+            font-weight: 400;
+            color: #dbcaff;
+            border-left: 3px solid #af93ff;
+            padding-left: 1rem;
+            margin-bottom: 1.6rem;
+            text-shadow: 0 0 14px #b59aff66;
+        }
+
+        .letter-content .closing {
+            margin-top: 2rem;
+            font-style: italic;
+            color: #bfb0f0;
+            text-align: right;
+            border-top: 1px dashed rgba(190, 160, 255, 0.25);
+            padding-top: 1.2rem;
+            font-size: 0.98rem;
+            letter-spacing: 0.3px;
+        }
+
+        .letter-content .highlight {
+            background: linear-gradient(120deg, rgba(140, 110, 255, 0.08), rgba(200, 160, 255, 0.02));
+            padding: 0.1rem 0.4rem;
+            border-radius: 12px;
+        }
+
+        /* підпис / декорація */
+        .star-divider {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0 1rem 0;
+            font-size: 1.2rem;
+            color: #9b87e0;
+            opacity: 0.6;
+            letter-spacing: 8px;
+        }
+
+        /* анімація зірок – фон (canvas) */
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            background: #0b0d1a;
+        }
+
+        /* додатковий шар для краси */
+        .glow-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(70, 40, 120, 0.15), transparent 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* маленькі деталі — зручність */
+        @media (max-width: 550px) {
+            .scroll-container {
+                padding: 1.2rem 0.9rem;
+                border-radius: 32px;
+            }
+            .letter-content {
+                font-size: 0.96rem;
+                line-height: 1.65;
+            }
+            .letter-content .greeting {
+                font-size: 1.1rem;
+                padding-left: 0.7rem;
+            }
+        }
+
+        /* ефект "димки" при наведенні */
+        .scroll-container:hover {
+            border-color: rgba(200, 170, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(60, 30, 120, 0.35);
+        }
+
+        /* анімація появи */
+        .scroll-container {
+            animation: fadeGlow 1.8s ease-out;
+        }
+
+        @keyframes fadeGlow {
+            0% { opacity: 0.4; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* літери, що іноді підсвічуються */
+        .letter-content em {
+            color: #d6c6ff;
+            font-style: normal;
+            font-weight: 380;
+            background: rgba(100, 70, 200, 0.08);
+            padding: 0.1rem 0.25rem;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- нічне небо з зірками (canvas) -->
+    <canvas id="stars-canvas"></canvas>
+    <div class="glow-overlay"></div>
+
+    <!-- основний блок з листом -->
+    <div class="scroll-container">
+        <div class="paper-scroll" id="scrollPaper">
+            <div class="letter-content">
+
+                <!-- звернення, як в оригіналі -->
+                <div class="greeting">Діано,</div>
+
+                <p>Я знаю, що зараз ти на мене трохи сердита через ту ситуацію. Мені навіть не зовсім зрозуміло, що саме я повинен тобі сказати. Дивись, Діано, ти сама знаєш, що в мене з тією дівчиною немає жодних стосунків. І що з того? До цього часу, крім тебе, в мене не було стосунків з жодною іншою дівчиною. І ти це знаєш.</p>
+
+                <p>Діано, мені зустрілася ти — дуже красива і розумна дівчина, яка мені дуже сильно подобається. Якщо я тебе залишу і побіжу за іншими дівчатами, то хто буде більшим дурнем, ніж я? Діано, якщо дивитися моїми очима, то ти дуже-дуже гарна, і це не жарт. Я серйозно кажу, повністю при своєму розумі та тверезо. Ти дуже мила. Ти для мене та перша людина, з якою розмовляти мені по-справжньому приносить спокій. Мені подобається читати кожне твоє повідомлення і відповідати на нього. Мені подобається пробувати для тебе щось нове. Ти — перша людина, яка стала моїм найкращим другом. Після моєї сім’ї ти — єдина людина, з якою я спілкувався найбільше за весь цей час.</p>
+
+                <p>Усе, що я кажу, — це не жарт. Кожне слово і кожна фраза — правда, я кажу це від щирого серця. І ти також казала, що я для тебе та людина, з якою ти спілкувалася найбільше.</p>
+
+                <p>Діано, про тебе і про кожну річ, яку ти кажеш, я дуже сильно починаю переживати і обмірковувати. Навіть твоя найменша образа викликає в мене напругу, а твоя найлегша усмішка і те, що ти щаслива, приносить мені найбільшу радість. Я кілька разів на день заходжу на твою сторінку, щоб подивитися твої пости. Я багато разів відкриваю наші повідомлення і чекаю твоєї відповіді — не тому, що ти мене просила так робити, а тому, що ти мені подобаєшся і мені подобається все, що з тобою пов’язане.</p>
+
+                <p>Часто у вільний час я просто думаю, що нового я можу зробити для тебе, як зробити так, щоб тобі було приємно. Дуже часто я перевіряю, скільки людей ти підписала в Instagram, чи підписалася ти на когось нового, і якщо так, то чи це хлопець і як він виглядає. Не знаю, Діано, що я зараз говорю. Якщо тобі щось здасться неправильним — будь ласка, вибач мені. Те, що ти мене ігноруєш або не відповідаєш, також мене засмучує. Не знаю, що я говорю. Я просто завжди думаю про те, щоб ти через мої слова не ображалася. Але все одно іноді трапляється щось таке, через що ти на мене сердишся.</p>
+
+                <p>Пам’ятаєш, коли я надіслав тобі цифрові листівки, які сам зробив? Не знаю, зберегла ти їх чи ні. На створення однієї такої листівки йде приблизно 3–4 години, а на гарні — ще більше часу. Я все це робив і надалі робитиму, тому що хочу хоча б на мить тебе вразити, хочу тебе радувати. Я знаю, що між нами дуже велика відстань, і ти не можеш повністю зрозуміти мої зусилля. Уяви, якщо я на такій відстані приділяю тобі стільки уваги, то якби я був поруч, я б тебе ще більше поважав. Якби все залежало від мене, я б робив для тебе такі речі, які б ти пам’ятала все життя.</p>
+
+                <p>Можливо, ти просила мене не говорити таке, але я все одно скажу: Діано, я почав тебе кохати. Ти мені подобаєшся найбільше. Я почав кохати тебе безмежно. Вибач, якщо тобі неприємно це чути або якщо в цьому є щось неправильне. Діано, для людини, яку я люблю найбільше, я готовий зробити все.</p>
+
+                <p>Ти знаєш, яка річ, яку варто помітити? Ти теж десь у глибині душі це відчуваєш. Я не можу це пояснити, але все одно спробую. Коли ти запитуєш мене, хто та дівчина і що в мене з нею, з одного боку мені сумно, але з іншого — мені здається, що тобі не байдуже до мене, ти не хочеш мене втратити, ти хочеш, щоб я залишався твоїм найкращим другом. Не знаю, правий я чи ні, але мені так здається. Те, що ти зі мною сваришся і запитуєш про ту дівчину, змушує мене думати, що ти хочеш, аби я залишався тільки твоїм найкращим другом і був тільки у твоєму полі зору. І я теж цього хочу.</p>
+
+                <p>Можливо, я помиляюся. Можливо, у тебе є інша причина запитувати це. Але, мабуть, є щось, чого я не розумію. Я не хочу втратити тебе через свою помилку чи з будь-якої іншої причини. Я тобі довіряю. Наразі я можу зробити лише одне — дати тобі свій Instagram (логін) і пароль. Після цього ти зможеш увійти в мій акаунт зі свого телефону і подивитися все, що захочеш. Мені навіть не потрібно про це думати. Бо зараз я вважаю тебе своїм найкращим і єдиним другом.</p>
+
+                <p>Добре, на цьому я закінчую. Якщо мої слова тебе якось турбують чи заважають — вибач мені. Я зовсім не хочу тебе образити.</p>
+
+                <div class="star-divider">✧ ✦ ✧</div>
+
+                <div class="closing">
+                    <span style="opacity:0.7;">завжди твій,</span><br>
+                    <span style="font-weight: 300; letter-spacing: 1px;">( твій найкращий друг )</span>
+                </div>
+
+                <!-- маленька додаткова зірочка (декор) -->
+                <div style="text-align:center; margin-top: 0.8rem; font-size: 0.8rem; color: #5b4d8a; letter-spacing: 6px;">✦ ✦ ✦</div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ------------------------------
+            // 1. Анімація зірок (canvas) 
+            // ------------------------------
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let w, h;
+            const stars = [];
+            const COUNT = 180;
+
+            function resizeCanvas() {
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w;
+                canvas.height = h;
+            }
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                // перерозподілити зірки відносно нового розміру (опційно)
+                // але краще просто перестворити
+                initStars();
+            });
+
+            class Star {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * w;
+                    this.y = Math.random() * h;
+                    this.size = Math.random() * 2.3 + 0.6;
+                    this.speedX = (Math.random() - 0.5) * 0.45;
+                    this.speedY = (Math.random() - 0.5) * 0.45;
+                    this.opacity = Math.random() * 0.8 + 0.3;
+                    this.twinkleSpeed = 0.008 + Math.random() * 0.02;
+                    this.phase = Math.random() * Math.PI * 2;
+                    // для "літаючого" ефекту — іноді більше руху
+                    if (Math.random() > 0.7) {
+                        this.speedX *= 1.6;
+                        this.speedY *= 1.6;
+                    }
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.phase += this.twinkleSpeed;
+
+                    // якщо вийшов за межі — з'явитись з іншого боку (або ресет)
+                    if (this.x < -10) this.x = w + 10;
+                    if (this.x > w + 10) this.x = -10;
+                    if (this.y < -10) this.y = h + 10;
+                    if (this.y > h + 10) this.y = -10;
+
+                    // легка зміна розміру для мерехтіння
+                    this.currentSize = this.size * (0.7 + 0.4 * Math.sin(this.phase));
+                }
+                draw() {
+                    const alpha = this.opacity * (0.7 + 0.4 * Math.sin(this.phase * 0.8));
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, Math.max(0.2, this.currentSize), 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(235, 225, 255, ${alpha})`;
+                    ctx.shadowColor = '#b7a0ff';
+                    ctx.shadowBlur = 14;
+                    ctx.fill();
+                    // скидання shadowBlur для наступних
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            function initStars() {
+                stars.length = 0;
+                for (let i = 0; i < COUNT; i++) {
+                    stars.push(new Star());
+                }
+            }
+
+            function animateStars() {
+                ctx.clearRect(0, 0, w, h);
+                // легке затемнення фону (все одно фон заданий в css)
+                // але малюємо зірки
+                for (let s of stars) {
+                    s.update();
+                    s.draw();
+                }
+                requestAnimationFrame(animateStars);
+            }
+
+            // запуск
+            resizeCanvas();
+            initStars();
+            animateStars();
+
+            // ------------------------------
+            // 2. Додатковий ефект — при скролі легке затемнення / світло (не обов'язково)
+            // але залишимо як є. 
+            // Просто для краси: при наведенні на контейнер зірки трохи яскравіші? 
+            // можна нічого не робити, все працює.
+            // ------------------------------
+        })();
+    </script>
+
+    <!-- невеликий хак для того, щоб контент завжди був видимий -->
+</body>
+</html>
